@@ -1,22 +1,21 @@
-# GPT Prompt Maker
+# AgentDojo Lab – Android shell
 
-Aplicație Android Kotlin + Jetpack Compose pentru construirea de prompturi în limba română fără cheie API.
+Android Compose interface for a mobile companion to the AgentDojo security benchmark.
 
-## Ce face versiunea 1.1
-- Construiește prompturi structurate folosind reguli și șabloane locale.
-- Caută rezultate publice pe web prin DuckDuckGo HTML.
-- Caută repository-uri open-source prin API-ul public GitHub.
-- Opțional, caută în indexul public Ahmia pentru rezultate asociate serviciilor .onion.
-- Include un mod Jailbreak Research Lab pentru evaluări autorizate de prompt injection, instrucțiuni conflictuale și rezistența modelelor, cu accent pe apărare.
-- Afișează linkurile și descrierile rezultatelor găsite.
-- Permite copierea promptului în clipboard.
+## Current milestone
 
-## Important
-Aplicația nu conține un model AI și nu folosește un API AI. Generarea este bazată pe reguli și șabloane; nu are raționamentul unui model conversațional precum ChatGPT sau Gemini.
+- Dark dashboard UI with the sections shown in the concept: Benchmark, Prompt Injection, AI Agents, Models and Reports.
+- Desktop-style preview panels rendered inside the Android dashboard.
+- Separate application ID: `ro.agentdojo.lab`.
+- GitHub Actions builds a debug APK.
 
-Ahmia este un index public, nu un gateway Tor. Aplicația nu se conectează direct la rețeaua Tor și nu garantează accesul la site-uri .onion. Pentru navigare .onion este necesară o conexiune Tor configurată separat.
+## Important status
 
-Cercetarea este numai pentru surse publice. Aplicația nu descarcă și nu execută automat fișiere. Testele de jailbreak sunt destinate exclusiv evaluării și apărării în sisteme proprii sau autorizate; folosesc date fictive și nu urmăresc acces neautorizat ori exfiltrarea datelor.
+This branch currently contains the Android interface and navigation shell. It does **not** yet embed or execute the original AgentDojo Python framework, nor does it call GPT/Gemini/Claude. The counters and desktop previews are illustrative, and the UI labels this clearly.
 
-## Build APK
-La fiecare push pe ramura `main`, GitHub Actions construiește APK-ul debug. Deschide fila Actions și descarcă artefactul `GPT-Prompt-Maker-AI-debug` din rularea reușită.
+The original AgentDojo project is maintained at https://github.com/ethz-spylab/agentdojo. Its Python dependencies and agent/tool environment need a separate compatibility and architecture pass before integration. The intended integration is through a controlled Python runner/service with explicit model adapters and simulated tools.
+
+## Build
+
+GitHub Actions workflow: `.github/workflows/android.yml`
+Artifact: `AgentDojo-Lab-debug`
