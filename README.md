@@ -1,4 +1,4 @@
-# AgentDojo Lab – Android shell
+# AgentDojo Lab — Android + Termux bridge\n\n# AgentDojo Lab – Android shell
 
 Android Compose interface for a mobile companion to the AgentDojo security benchmark.
 
