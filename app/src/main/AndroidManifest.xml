@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />
+    <application\n        android:usesCleartextTraffic="true"
         android:allowBackup="false"
         android:label="AgentDojo Lab"
         android:theme="@android:style/Theme.Material.NoActionBar">
