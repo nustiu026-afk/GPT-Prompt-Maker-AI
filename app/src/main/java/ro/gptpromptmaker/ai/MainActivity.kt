@@ -216,7 +216,7 @@ private object PromptBuilder {
         }
 
         val sourceText = if (sources.isEmpty()) "" else sources.take(12).joinToString("\n") {
-            "- \${it.title} (\${it.source})\n  \${it.url}\n  \${it.description}"
+            "- ${it.title} (${it.source})\n  ${it.url}\n  ${it.description}"
         }
 
         if (securityIntent || (lab && testIntent)) {
