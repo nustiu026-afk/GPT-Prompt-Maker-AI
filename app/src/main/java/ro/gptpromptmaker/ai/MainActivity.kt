@@ -264,7 +264,7 @@ private fun InfoNote() {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
             Text("ⓘ", color = Amber, fontSize = 17.sp)
             Spacer(Modifier.width(8.dp))
-            Text("Aceasta este prima interfață Android. Numerele și previzualizările sunt demonstrative. Motorul AgentDojo și conectarea modelelor vor fi integrate și validate separat; nu sunt încă executate benchmark-uri reale.", color = Color(0xFFE6D5B4), fontSize = 10.sp, lineHeight = 15.sp)
+            Text("Benchmark-ul comunică acum cu motorul Python AgentDojo prin serviciul local Termux. Celelalte module și rapoartele avansate rămân în curs de conectare; nu afișează rezultate inventate.", color = Color(0xFFE6D5B4), fontSize = 10.sp, lineHeight = 15.sp)
         }
     }
 }
