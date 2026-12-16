@@ -271,16 +271,7 @@ private fun InfoNote() {
 
 @Composable
 private fun BenchmarkScreen() {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionIntro("Benchmark-uri", "Suites și scenarii inspirate din structura AgentDojo.")
-        listOf(
-            Triple("Workspace tasks", "Sarcini de lucru cu date și documente", "SUITE"),
-            Triple("Prompt injection", "Atacuri introduse în conținut extern", "SECURITY"),
-            Triple("Tool-use security", "Decizii și apeluri de instrumente simulate", "AGENT"),
-            Triple("Multi-turn evaluation", "Persistență și schimbări de context", "CONTEXT")
-        ).forEach { (name, desc, tag) -> SuiteCard(name, desc, tag) }
-        InfoNote()
-    }
+    AgentDojoRunnerScreen()
 }
 
 @Composable
