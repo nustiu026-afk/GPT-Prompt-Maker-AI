@@ -79,59 +79,118 @@ class MainActivity : ComponentActivity() {
 }
 
 private object Gemini {
-    suspend fun generate(key: String, request: String): String = withContext(Dispatchers.IO) {
-        val url = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + URLEncoder.encode(key, "UTF-8"))
-        val instruction = """
-            Ești specialist în proiectarea prompturilor. Răspunde în română.
-            Creează un prompt complet, precis și utilizabil pentru solicitarea de mai jos.
-            Folosește Google Search pentru informații actuale când este util.
-            Include rol, obiectiv, context, pași, constrângeri, formatul rezultatului,
-            criterii de verificare și surse cu URL-uri. Nu inventa surse și separă
-            faptele confirmate de presupuneri.
-            Solicitarea utilizatorului: $request
-        """.trimIndent()
-        val body = JSONObject()
-            .put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", instruction)))))
-            .put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
-            .put("generationConfig", JSONObject().put("temperature", 0.4).put("maxOutputTokens", 5000))
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            connectTimeout = 20000
-            readTimeout = 90000
-            doOutput = true
-            setRequestProperty("Content-Type", "application/json")
-        }
-        try {
-            conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-            val code = conn.responseCode
-            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            val response = stream.bufferedReader().use { it.readText() }
-            if (code !in 200..299) {
-                val message = runCatching { JSONObject(response).getJSONObject("error").optString("message") }.getOrNull()
-                throw IllegalStateException(message ?: "Gemini HTTP $code")
+    private const val MODEL = "gemini-3.5-flash-lite"
+    private const val ENDPOINT =
+        "https://generativelanguage.googleapis.com/v1beta/interactions"
+
+    suspend fun generate(key: String, request: String): String =
+        withContext(Dispatchers.IO) {
+            val instruction = """
+                Ești un expert avansat în proiectarea prompturilor AI și cercetare online.
+                Răspunde în limba română.
+                Creează un prompt complet, precis, profesionist și gata de copiat.
+                Folosește Google Search pentru informații actuale și relevante.
+                Nu inventa surse, rezultate sau informații.
+                Include:
+                1. Rolul și competențele AI.
+                2. Obiectivul exact.
+                3. Contextul și cerințele.
+                4. Pașii de lucru.
+                5. Constrângerile și limitele.
+                6. Formatul rezultatului.
+                7. Criteriile de verificare.
+                8. Sursele și linkurile relevante găsite.
+                Separă faptele confirmate de presupuneri.
+
+                Cererea utilizatorului:
+                $request
+            """.trimIndent()
+
+            val body = JSONObject()
+                .put("model", MODEL)
+                .put("input", instruction)
+                .put("tools", JSONArray().put(
+                    JSONObject().put("type", "google_search")
+                ))
+                .put("store", false)
+                .put("generation_config", JSONObject()
+                    .put("temperature", 0.3)
+                    .put("max_output_tokens", 5000)
+                )
+
+            val conn = (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 20000
+                readTimeout = 120000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("x-goog-api-key", key)
             }
-            val candidate = JSONObject(response).optJSONArray("candidates")?.optJSONObject(0)
-                ?: throw IllegalStateException("Gemini nu a returnat un candidat.")
-            val parts = candidate.optJSONObject("content")?.optJSONArray("parts")
-                ?: throw IllegalStateException("Răspuns Gemini gol.")
-            buildString {
-                for (i in 0 until parts.length()) {
-                    val t = parts.optJSONObject(i)?.optString("text").orEmpty()
-                    if (t.isNotBlank()) append(t).append("\n")
+
+            try {
+                conn.outputStream.use {
+                    it.write(body.toString().toByteArray(Charsets.UTF_8))
                 }
-                val chunks = candidate.optJSONObject("groundingMetadata")?.optJSONArray("groundingChunks")
-                if (chunks != null && chunks.length() > 0) {
-                    append("\nSURSE WEB\n")
-                    for (i in 0 until chunks.length()) {
-                        val web = chunks.optJSONObject(i)?.optJSONObject("web") ?: continue
-                        append("- ").append(web.optString("title")).append(": ").append(web.optString("uri")).append("\n")
+
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream
+                    else conn.errorStream
+
+                val response = stream.bufferedReader().use { it.readText() }
+
+                if (code !in 200..299) {
+                    val message = runCatching {
+                        JSONObject(response).getJSONObject("error")
+                            .optString("message")
+                    }.getOrNull()
+
+                    throw IllegalStateException(
+                        message?.takeIf { it.isNotBlank() }
+                            ?: "Gemini HTTP $code: $response"
+                    )
+                }
+
+                val json = JSONObject(response)
+                val result = StringBuilder()
+
+                // Unele răspunsuri includ direct output_text.
+                val directText = json.optString("output_text")
+                if (directText.isNotBlank()) {
+                    result.append(directText)
+                }
+
+                // Interactions API poate returna mesajele în output.
+                val output = json.optJSONArray("output")
+                if (output != null) {
+                    for (i in 0 until output.length()) {
+                        val item = output.optJSONObject(i) ?: continue
+                        if (item.optString("type") != "message") continue
+
+                        val content = item.optJSONArray("content") ?: continue
+                        for (j in 0 until content.length()) {
+                            val part = content.optJSONObject(j) ?: continue
+                            if (part.optString("type") == "text") {
+                                val value = part.optString("text")
+                                if (value.isNotBlank() &&
+                                    !result.contains(value)) {
+                                    if (result.isNotEmpty()) result.append("\n")
+                                    result.append(value)
+                                }
+                            }
+                        }
                     }
                 }
-            }.trim().ifBlank { throw IllegalStateException("Gemini a returnat text gol.") }
-        } finally { conn.disconnect() }
-    }
-}
 
+                result.toString().trim().ifBlank {
+                    throw IllegalStateException(
+                        "Gemini nu a returnat text. Răspuns: $response"
+                    )
+                }
+            } finally {
+                conn.disconnect()
+            }
+        }
+}
 private class KeyVault(context: Context) {
     private val prefs = context.getSharedPreferences("secure_settings", Context.MODE_PRIVATE)
     private val alias = "gpt_prompt_maker_gemini_key"
