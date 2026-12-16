@@ -1,7 +1,7 @@
-name: Android APK
+name: AgentDojo Android APK
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "agentdojo-android" ]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,5 +21,5 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: GPT-Prompt-Maker-AI-debug
+          name: AgentDojo-Lab-debug
           path: app/build/outputs/apk/debug/app-debug.apk
