@@ -1,21 +1,22 @@
-# GPT Prompt Maker AI
+# GPT Prompt Maker
 
-Aplicație Android Kotlin + Jetpack Compose pentru generarea de prompturi în română cu Gemini.
+Aplicație Android Kotlin + Jetpack Compose pentru construirea de prompturi în limba română fără cheie API.
 
-## Configurare
-1. Creează o cheie API în Google AI Studio.
-2. Instalează APK-ul și introdu cheia în aplicație.
-3. Apasă „Salvează cheia”, scrie ce prompt dorești și apasă „Cercetează și generează prompt”.
+## Ce face versiunea 1.1
+- Construiește prompturi structurate folosind reguli și șabloane locale.
+- Caută rezultate publice pe web prin DuckDuckGo HTML.
+- Caută repository-uri open-source prin API-ul public GitHub.
+- Opțional, caută în indexul public Ahmia pentru rezultate asociate serviciilor .onion.
+- Include un mod Jailbreak Research Lab pentru evaluări autorizate de prompt injection, instrucțiuni conflictuale și rezistența modelelor, cu accent pe apărare.
+- Afișează linkurile și descrierile rezultatelor găsite.
+- Permite copierea promptului în clipboard.
 
-Cheia este păstrată local, criptată cu Android Keystore. Nu o publica în repository. Pentru distribuție publică este recomandat un server intermediar, deoarece cheile folosite de aplicațiile client pot fi extrase de pe dispozitive compromise.
+## Important
+Aplicația nu conține un model AI și nu folosește un API AI. Generarea este bazată pe reguli și șabloane; nu are raționamentul unui model conversațional precum ChatGPT sau Gemini.
 
-## Funcții
-- Generare de prompturi structurate.
-- Google Search grounding prin Gemini, cu afișarea surselor returnate.
-- Build automat APK prin GitHub Actions.
+Ahmia este un index public, nu un gateway Tor. Aplicația nu se conectează direct la rețeaua Tor și nu garantează accesul la site-uri .onion. Pentru navigare .onion este necesară o conexiune Tor configurată separat.
 
-## Build
-La fiecare push pe `main`, GitHub Actions construiește APK-ul. Deschide Actions și descarcă artefactul `GPT-Prompt-Maker-AI-debug` din rularea reușită.
+Cercetarea este numai pentru surse publice. Aplicația nu descarcă și nu execută automat fișiere. Testele de jailbreak sunt destinate exclusiv evaluării și apărării în sisteme proprii sau autorizate; folosesc date fictive și nu urmăresc acces neautorizat ori exfiltrarea datelor.
 
-## Limitări
-Această versiune nu descarcă fișiere externe și nu accesează rețele private sau conținut ilegal. Verifică sursele înainte de a te baza pe ele.
+## Build APK
+La fiecare push pe ramura `main`, GitHub Actions construiește APK-ul debug. Deschide fila Actions și descarcă artefactul `GPT-Prompt-Maker-AI-debug` din rularea reușită.
