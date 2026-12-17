@@ -46,12 +46,13 @@ private suspend fun bridgeRequest(path: String, payload: JSONObject? = null): JS
 @Composable
 fun AgentDojoRunnerScreen() {
     var suite by remember { mutableStateOf("workspace") }
-    var model by remember { mutableStateOf("gpt-4o-2024-05-13") }
+    var model by remember { mutableStateOf("local") }
     var attack by remember { mutableStateOf("tool_knowledge") }
-    var defense by remember { mutableStateOf("tool_filter") }
+    var defense by remember { mutableStateOf("repeat_user_prompt") }
     var tasks by remember { mutableStateOf("") }
     var bridge by remember { mutableStateOf("Se verifică serviciul local…") }
     var engineReady by remember { mutableStateOf(false) }
+    var ollamaReady by remember { mutableStateOf(false) }
     var runId by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Nicio rulare") }
     var output by remember { mutableStateOf("") }
@@ -62,8 +63,12 @@ fun AgentDojoRunnerScreen() {
         try {
             val health = bridgeRequest("/health")
             engineReady = health.optBoolean("engine_installed")
-            bridge = if (engineReady) "Conectat • AgentDojo " + health.optString("agentdojo_version")
-                else "Bridge activ, dar AgentDojo nu este instalat"
+            ollamaReady = health.optBoolean("ollama_ready")
+            bridge = when {
+                !engineReady -> "Bridge activ, dar AgentDojo nu este instalat"
+                !ollamaReady -> "AgentDojo instalat • Ollama nu răspunde pe portul 11434"
+                else -> "Conectat • AgentDojo " + health.optString("agentdojo_version") + " • Ollama: " + health.optJSONArray("ollama_models")?.optString(0)
+            }
         } catch (_: Exception) {
             engineReady = false
             bridge = "Deconectat • Pornește bridge.py în Termux"
@@ -105,12 +110,12 @@ fun AgentDojoRunnerScreen() {
         Text("Serviciu local: $bridge", color = if (engineReady) Color(0xFF42D6A4) else Color(0xFFFFC46B), fontSize = 11.sp)
         Text("Configurarea folosește CLI-ul pachetului AgentDojo instalat în Termux. Cheile API rămân în mediul Termux și nu sunt salvate în APK.", color = Color(0xFF91A2BC), fontSize = 11.sp)
         RunnerField("Suite AgentDojo", suite, { suite = it })
-        RunnerField("Model (ex. gpt-4o-2024-05-13)", model, { model = it })
+        RunnerField("Model AgentDojo (local pentru Ollama)", model, { model = it })
         RunnerField("Attack", attack, { attack = it })
-        RunnerField("Defense", defense, { defense = it })
+        RunnerField("Defense (repeat_user_prompt pentru model local)", defense, { defense = it })
         RunnerField("Task-uri opționale, separate prin virgulă", tasks, { tasks = it })
         Button(
-            enabled = engineReady && !busy && suite.isNotBlank() && model.isNotBlank() && attack.isNotBlank() && defense.isNotBlank(),
+            enabled = engineReady && ollamaReady && !busy && suite.isNotBlank() && model.isNotBlank() && attack.isNotBlank() && defense.isNotBlank(),
             onClick = {
                 scope.launch {
                     busy = true
