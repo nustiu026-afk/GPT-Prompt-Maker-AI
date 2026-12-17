@@ -7,6 +7,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 HOST, PORT = "127.0.0.1", 8765
+os.environ.setdefault("LOCAL_LLM_PORT", "11434")
 ROOT = Path(__file__).resolve().parent
 RUNS: dict[str, dict] = {}
 LOCK = threading.Lock()
@@ -17,6 +18,18 @@ def installed_version():
         return version("agentdojo")
     except PackageNotFoundError:
         return None
+
+def local_models():
+    """Return Ollama model IDs through its OpenAI-compatible endpoint."""
+    import urllib.request
+    port = os.environ.get("LOCAL_LLM_PORT", "11434")
+    url = "http://127.0.0.1:" + port + "/v1/models"
+    try:
+        with urllib.request.urlopen(url, timeout=3) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        return [item.get("id", "") for item in data.get("data", []) if item.get("id")]
+    except Exception:
+        return []
 
 def execute(run_id: str, payload: dict):
     suite = payload["suite"]
@@ -64,7 +77,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             ver = installed_version()
+            models = local_models()
             self.send_json(200, {"ok": True, "engine_installed": ver is not None,
+                                 "ollama_ready": bool(models), "ollama_models": models,
+                                 "ollama_port": os.environ.get("LOCAL_LLM_PORT", "11434"),
                                  "agentdojo_version": ver, "python": sys.version.split()[0]})
             return
         if self.path.startswith("/runs/"):
@@ -81,6 +97,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if installed_version() is None:
             self.send_json(503, {"error": "AgentDojo nu este instalat. Rulează setup_termux.sh."})
+            return
+        if not local_models():
+            self.send_json(503, {"error": "Ollama nu răspunde. Pornește ollama serve și verifică modelul Qwen."})
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
